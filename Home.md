@@ -3,8 +3,8 @@ Creational  Pattern <br>
 به الگوهای طراحی که برای حل مشکلات مربوط به ایجاد اشیا در نرم افزار ارائه شده اند، الگوهای طراحی سازنده یا Creational می‌گویند. متداول‌ترین دیزاین پترن‌های سازنده عبارتند از :
 
 الگوهای Creational در طراحی نرم‌افزار، روش‌هایی برای ساخت آبجکت‌ها هستند که فرآیند ایجاد آن‌ها را انعطاف‌پذیر، قابل توسعه و کمتر وابسته به کلاس‌های خاص می‌کنند. این الگوها زمانی اهمیت پیدا می‌کنند که سیستم شما نیاز به ساخت اشیاء پیچیده یا تغییر نوع اشیاء در زمان اجرا دارد در واقع الگوهای Creational مثل جعبه ابزاری هستند که به شما کمک می‌کنند آبجکت‌ها را در نرم‌افزار به بهترین شکل ممکن بسازید. هر الگو برای حل یک مشکل خاص در فرآیند ساخت آبجکت طراحی شده است.<br>
-[Singleton](https://7learn.com/blog/singleton-design-patterns)<br>
 [ Factory Method](https://7learn.com/blog/factory-design-patterns)<br>
+[Singleton](https://7learn.com/blog/singleton-design-patterns)<br>
 [Prototype](https://7learn.com/blog/prototype-design-pattern)<br>
 [Abstract Factory](https://7learn.com/blog/abstract-factory-design-patterns)<br>
 [Builder](https://7learn.com/blog/builder-design-pattern)<br>
@@ -13,150 +13,125 @@ Object Pool<br>
 
  ## ۱.Factory Method (متد کارخانه) 
 
-مشکل:  
-می‌خواهید یک رستوران مدیریت کنید. منوی شما شامل پیتزا و برگر است. اما هر شعبه ممکن است پیتزا و برگر خاص خودش را سرو کند (مثلاً پیتزا ایتالیایی در شعبه رم و پیتزا آمریکایی در شعبه نیویورک).  
+سناریو:
 
-راه‌حل:  
-- یک متد مجازی به نام `CreatePizza()` و `CreateBurger()` در کلاس اصلی رستوران تعریف کنید.  
-- هر شعبه (مثلاً `ItalianRestaurant` یا `AmericanRestaurant`) این متدها را بازنویسی می‌کند تا نوع خاص پیتزا/برگر را برگرداند.  
+فرض کنید یک سیستم رزرو گردشگری داریم که می‌تواند انواع مختلف رزرو (هتل، پرواز، تور) را مدیریت کند. هر نوع رزرو مراحل خاص خود را برای تایید، پرداخت و غیره دارد
 
+۱. ساختار الگوی Factory Method
 
+    IBooking (Product Interface): اینترفیس عمومی برای تمام رزروها.
+
+    HotelBooking، FlightBooking (Concrete Products): پیاده‌سازی رزرو هتل و پرواز.
+
+    BookingFactory (Creator): کلاس پایه که متد کارخانه (CreateBooking) را تعریف می‌کند.
+
+    HotelBookingFactory، FlightBookingFactory (Concrete Creators): زیرکلاس‌هایی که نوع رزرو را مشخص می‌کنند.
+## مرحله ۱: تعریف اینترفیس و کلاس‌های رزرو <br>
 ```csharp
-abstract class Restaurant {
-    public Pizza OrderPizza() {
-        Pizza pizza = CreatePizza();
-        pizza.Prepare();
-        pizza.Bake();
-        return pizza;
-    }
-    protected abstract Pizza CreatePizza();
+// Product Interface
+public interface IBooking
+{
+    void Confirm();
+    void ProcessPayment();
 }
 
-class ItalianRestaurant : Restaurant {
-    protected override Pizza CreatePizza() => new ItalianPizza();
+// Concrete Products
+public class HotelBooking : IBooking
+{
+    public void Confirm()
+        => Console.WriteLine("رزرو هتل تایید شد.");
+
+    public void ProcessPayment()
+        => Console.WriteLine("پرداخت هزینه هتل انجام شد.");
 }
 
-class AmericanRestaurant : Restaurant {
-    protected override Pizza CreatePizza() => new AmericanPizza();
-}
+public class FlightBooking : IBooking
+{
+    public void Confirm()
+        => Console.WriteLine("رزرو پرواز تایید شد.");
 
-```
-
----
- ##  ۲. Abstract Factory (کارخانه انتزاعی)  <br>
-مشکل:  
-می‌خواهید یک مجموعه کامل از مبلمان (صندلی، میز، مبل) را در سبک‌های مختلف (مدرن، کلاسیک) تولید کنید.  
-
-راه‌حل:  
-- یک کارخانه انتزاعی (`IFurnitureFactory`) بسازید که متدهایی برای ساخت هر جزء مبلمان دارد.  
-- برای هر سبک، یک کارخانه جداگانه (مثلاً `ModernFactory` یا `ClassicFactory`) پیاده‌سازی کنید.  
-
-```csharp
-interface IFurnitureFactory {
-    Chair CreateChair();
-    Table CreateTable();
-}
-
-class ModernFactory : IFurnitureFactory {
-    public Chair CreateChair() => new ModernChair();
-    public Table CreateTable() => new ModernTable();
-}
-
-class Client {
-    private IFurnitureFactory _factory;
-    public Client(IFurnitureFactory factory) => _factory = factory;
-    public void BuildSet() {
-        Chair chair = _factory.CreateChair();
-        Table table = _factory.CreateTable();
-    }
+    public void ProcessPayment()
+        => Console.WriteLine("پرداخت بلیط پرواز انجام شد.");
 }
 ```
 ---
-## ۳. Builder (سازنده)  <br>
-
-مشکل:  
-می‌خواهید یک خانه با جزئیات پیچیده (اتاق‌ها، پنجره‌ها، سقف) بسازید. اما ممکن است خانه‌ها در مراحل ساخت یا مصالح متفاوت باشند.  
-
-راه‌حل:  
-- یک سازنده (`IHouseBuilder`) تعریف کنید که مراحل ساخت خانه را مشخص می‌کند.  
-- هر سازنده (مثلاً `WoodenHouseBuilder` یا `ConcreteHouseBuilder`) این مراحل را به روش خودش پیاده‌سازی می‌کند.  
-
-مثال کد (C):  
+ ## مرحله ۲: ایجاد Factory و زیرکلاس‌ها  <br>
 ```csharp
-interface IHouseBuilder {
-    void BuildWalls();
-    void BuildRoof();
-    House GetHouse();
+// Creator Abstract Class
+public abstract class BookingFactory
+{
+    // Factory Method
+    public abstract IBooking CreateBooking();
+
+    public void CompleteBooking()
+    {
+        var booking = CreateBooking();
+        booking.Confirm();
+        booking.ProcessPayment();
+    }
 }
 
-class WoodenHouseBuilder : IHouseBuilder {
-    private House _house = new House();
-    public void BuildWalls() => _house.Walls = "Wooden Walls";
-    public void BuildRoof() => _house.Roof = "Wooden Roof";
-    public House GetHouse() => _house;
+// Concrete Creators
+public class HotelBookingFactory : BookingFactory
+{
+    public override IBooking CreateBooking()
+        => new HotelBooking();
 }
 
-class Director {
-    public House Construct(IHouseBuilder builder) {
-        builder.BuildWalls();
-        builder.BuildRoof();
-        return builder.GetHouse();
+public class FlightBookingFactory : BookingFactory
+{
+    public override IBooking CreateBooking()
+        => new FlightBooking();
+}
+```
+---
+## ۳. مرحله ۳: استفاده در کلاینت  <br>
+```csharp
+class Program
+{
+    static void Main()
+    {
+        // ساخت رزرو هتل
+        BookingFactory hotelFactory = new HotelBookingFactory();
+        hotelFactory.CompleteBooking();
+        /* خروجی:
+           رزرو هتل تایید شد.
+           پرداخت هزینه هتل انجام شد.
+        */
+
+        // ساخت رزرو پرواز
+        BookingFactory flightFactory = new FlightBookingFactory();
+        flightFactory.CompleteBooking();
+        /* خروجی:
+           رزرو پرواز تایید شد.
+           پرداخت بلیط پرواز انجام شد.
+        */
     }
 }
 ```
 ---
-# ۴. Prototype (نمونه اولیه)  <br>
-مشکل:  
-می‌خواهید از یک طرح لباس خاص، چندین نسخه کپی بگیرید تا تغییرات کوچکی در هر نسخه ایجاد کنید.  
+۳. توضیحات اجزای سیستم
+الف) IBooking
 
-راه‌حل:  
-- هر لباس متد `Clone()` دارد که یک کپی از خودش برمی‌گرداند.  
-- می‌توانید از طرح اصلی (پروتوتایپ) کپی بگیرید و جزئیات را تغییر دهید.  
+    وظیفه: تعریف عملیات مشترک تمام رزروها (تایید و پرداخت).
 
-مثال کد (C):  
-```csharp
-abstract class Dress {
-    public string Color { get; set; }
-    public abstract Dress Clone();
-}
+    مزیت: کلاینت نیازی به دانستن جزئیات هر رزرو ندارد.
 
-class TShirt : Dress {
-    public override Dress Clone() => new TShirt { Color = this.Color };
-}
+ب) BookingFactory
 
-// استفاده:
-Dress original = new TShirt { Color = "Red" };
-Dress copy = original.Clone();
-copy.Color = "Blue"; // تغییر رنگ بدون تاثیر روی طرح اصلی
-```
+    وظیفه:
 
----
-## ۵. Singleton (تک‌نمونه)  <br>
-مشکل:  
-می‌خواهید مطمئن شوید یک تنها یک مدیر در سیستم وجود دارد و همه به همان یک نمونه دسترسی دارند.  
+        تعریف متد CreateBooking() به عنوان Factory Method.
 
-راه‌حل:  
-- کلاس مدیر را طوری طراحی کنید که نتوان از آن بیش از یک نمونه ساخت.  
-- یک متد استاتیک برای دسترسی به همان نمونه ایجاد کنید.  
+        پیاده‌سازی منطق کلی رزرو (CompleteBooking).
 
-مثال کد (C):  
-```csharp
-class Manager {
-    private static Manager _instance;
-    private Manager() { } // سازنده خصوصی
-    
-    public static Manager Instance {
-        get {
-            if (_instance == null)
-                _instance = new Manager();
-            return _instance;
-        }
-    }
-}
+    مزیت: تغییر نوع رزرو بدون تاثیر بر فرآیند کلی.
 
-// استفاده:
-Manager mgr = Manager.Instance;
-```
+ج) HotelBookingFactory و FlightBookingFactory
+
+    وظیفه: تعیین نوع رزرو با بازنویسی CreateBooking().
+
+    مزیت: افزودن رزروهای جدید (مثلاً TourBooking) با ایجاد زیرکلاس جدید.
 
 ---
 مقایسه الگوها در یک نگاه  
