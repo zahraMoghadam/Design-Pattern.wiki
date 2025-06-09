@@ -1,7 +1,7 @@
-## 📂 Menu
+## 📂 Desin Patterns
 
 - [🏠 Home](Home)
 - [🚀 Getting Started](Getting-Started)
-- [⚙️ Configuration](Configuration)
-- [📡 Deployment](Deployment)
-- [🎯 Advanced Topics](Advanced-Topics)
+- [📡 Creational Pattern](Creational-Pattern)
+- [⚙️ ABSTRACT FACTORY](ABSTRACT-FACTORY)
+- [🎯 Factory Method](Factory Method)
